@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>North of Everything — Noah's Canadian Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6; --ink:#1d1b18; --muted:#6f675c; --accent:#c8442b; --line:#d9d0c2;
+    --serif:"Fraunces", Georgia, "Times New Roman", serif;
+    --sans:"Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+
+  /* progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);width:0;z-index:20}
+
+  /* hero */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+  .hero img{position:absolute;inset:0;filter:brightness(.62);object-position:center 75%}
+  .hero-inner{position:relative;padding:8vh 6vw;max-width:1100px}
+  .kicker{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;opacity:.9}
+  .hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(3rem,9vw,7.5rem);line-height:.95;margin:.3em 0 .25em}
+  .hero p{font-size:clamp(1rem,1.6vw,1.25rem);max-width:560px;opacity:.95}
+  .scroll-hint{margin-top:2.5rem;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+  .scroll-hint::after{content:"";display:block;width:1px;height:48px;background:#fff;margin-top:.8rem;animation:drop 1.8s infinite}
+  @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* intro + timeline nav */
+  .intro{max-width:720px;margin:0 auto;padding:12vh 6vw 6vh;font-family:var(--serif);font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.5}
+  .intro em{color:var(--accent)}
+  nav.toc{max-width:1100px;margin:0 auto 4vh;padding:0 6vw;display:flex;flex-wrap:wrap;gap:.5rem}
+  nav.toc a{font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:.35rem .8rem;border-radius:99px;transition:.2s}
+  nav.toc a:hover{background:var(--ink);color:var(--paper)}
+
+  /* posts */
+  .post{max-width:1100px;margin:0 auto;padding:10vh 6vw;border-top:1px solid var(--line)}
+  .meta{display:flex;gap:1rem;align-items:baseline;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .meta .num{color:var(--accent);font-family:var(--serif);font-size:2.6rem;letter-spacing:0;font-weight:700;line-height:1}
+  .post h2{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,4.5vw,3.4rem);line-height:1.05;margin:.6rem 0 1.4rem;max-width:16ch}
+  .body{display:grid;grid-template-columns:minmax(0,1fr);gap:2.5rem}
+  .story{max-width:62ch;font-size:1.06rem}
+  .story p+p{margin-top:1em}
+  .story .lead::first-letter{font-family:var(--serif);float:left;font-size:3.4em;line-height:.85;padding:.06em .1em 0 0;color:var(--accent)}
+  .lesson{margin-top:1.4rem;padding:1rem 1.2rem;border-left:3px solid var(--accent);background:#ebe3d5;font-size:.95rem}
+  .lesson b{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;display:block;color:var(--accent);margin-bottom:.2rem}
+
+  .grid{display:grid;gap:10px;grid-template-columns:repeat(6,1fr);grid-auto-rows:120px}
+  .grid figure{overflow:hidden;border-radius:4px;background:#ddd;position:relative}
+  .grid figure img{transition:transform .8s ease}
+  .grid figure:hover img{transform:scale(1.04)}
+  .grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .7rem .5rem;font-size:.75rem;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+  .t{grid-row:span 3}  .w{grid-column:span 4;grid-row:span 2} .s2{grid-column:span 2} .s3{grid-column:span 3} .s4{grid-column:span 4} .s6{grid-column:span 6}
+  .h2{grid-row:span 2} .h4{grid-row:span 4}
+
+  @media (min-width:900px){
+    .body{grid-template-columns:5fr 7fr;align-items:start}
+    .post:nth-of-type(even) .body{grid-template-columns:7fr 5fr}
+    .post:nth-of-type(even) .story{order:2}
+    .story{position:sticky;top:8vh}
+  }
+  @media (max-width:600px){ .grid{grid-auto-rows:80px} }
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s ease,transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  footer{background:var(--ink);color:var(--paper);padding:14vh 6vw;text-align:center}
+  footer h3{font-family:var(--serif);font-size:clamp(2rem,5vw,3.5rem);font-weight:400;font-style:italic;max-width:18ch;margin:0 auto 1.5rem;line-height:1.1}
+  footer p{max-width:58ch;margin:0 auto;opacity:.8}
+  footer .sign{margin-top:2.5rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.6}
+  @media print{
+    .reveal{opacity:1!important;transform:none!important}
+    .story{position:static!important}
+    .hero{min-height:0;height:100vh}
+    #progress,.scroll-hint,nav.toc{display:none}
+    .post{break-inside:avoid-page;padding:40px 6vw}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="hero">
+  <img src="quebec-4.jpg" alt="Château Frontenac lit up at night in Québec City">
+  <div class="hero-inner">
+    <div class="kicker">A student journal · August – December 2026</div>
+    <h1>North of<br>Everything</h1>
+    <p>Four months ago I left France with two suitcases. This is what happened next — in Matane, at the Cégep, on the trails, and on the road across Québec.</p>
+    <div class="scroll-hint">Scroll</div>
+  </div>
+</header>
+
+<section class="intro reveal">
+  <p>Hi, I'm Noah. I'm a French student in the Business program at the <em>Cégep de Matane</em>, a small town on the south shore of the St. Lawrence River. Here are ten moments that turned a strange new place into home.</p>
+</section>
+
+<nav class="toc reveal">
+  <a href="#p1">01 Arrival</a><a href="#p2">02 New home</a><a href="#p3">03 Camp</a><a href="#p4">04 Cégep life</a><a href="#p5">05 Hiking</a><a href="#p6">06 The race</a><a href="#p7">07 Hockey</a><a href="#p8">08 Montréal</a><a href="#p9">09 Québec City</a><a href="#p10">10 Competitions</a>
+</nav>
+
+<!-- 01 -->
+<article class="post" id="p1">
+  <div class="meta reveal"><span class="num">01</span><span>August 13 · Montréal → Matane</span></div>
+  <h2 class="reveal">Touchdown, and my first poutine</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">After eight hours above the Atlantic, the plane finally dropped below the clouds and I saw Canada for the first time: forests, lakes, and roads that go on forever. I spent my first night in Montréal, walking between the skyscrapers with jet lag and a big smile.</p>
+      <p>Of course, my first dinner had to be a poutine — fries, cheese curds and gravy. It was okay — very heavy, and not really my favourite, but I had to try it at least once. The next day I travelled to Matane, and the sun set over my new street like it was saying “welcome.”</p>
+      <div class="lesson"><b>What I learned</b>Everything is bigger here: the distances, the portions, and the friendliness.</div>
+    </div>
+    <div class="grid reveal">
+      <figure class="s3 h4"><img src="arrival-1.jpg" alt="View from the plane window"><figcaption>Somewhere over Québec</figcaption></figure>
+      <figure class="s3 h4"><img src="arrival-2.jpg" alt="Downtown Montréal at night"><figcaption>First night in Montréal</figcaption></figure>
+      <figure class="s3 h4"><img src="arrival-3.jpg" alt="A poutine on a table"><figcaption>Poutine #1 — verdict: okay</figcaption></figure>
+      <figure class="s3 h4"><img src="arrival-4.jpg" alt="Sunset over Matane"><figcaption>First sunset in Matane</figcaption></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 02 -->
+<article class="post" id="p2">
+  <div class="meta reveal"><span class="num">02</span><span>August 15–20 · The residence</span></div>
+  <h2 class="reveal">Strangers on Monday, friends by Friday</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">The student residence was full of people just like me: new, a little lost, and very far from home. The first week was all about small things — finding the grocery store, learning what “dépanneur” means, and walking the long straight roads of Matane.</p>
+      <p>In the evenings we played cards in the common room until very late. Nobody knew the same rules, so we invented our own. By the end of the week, those strangers had become my first friends in Canada.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="w h2 s6"><img src="home-2.jpg" alt="Friends playing cards in the residence"><figcaption>Card nights in the common room</figcaption></figure>
+      <figure class="s3 h4"><img src="home-1.jpg" alt="A long straight road in Matane"><figcaption>Matane's endless roads</figcaption></figure>
+      <figure class="s3 h4"><img src="home-3.jpg" alt="Grocery shopping"><figcaption>First big grocery run</figcaption></figure>
+      <figure class="s6 h2"><img src="home-4.jpg" alt="Roommates in the residence" style="object-position:center 40%"><figcaption>The roommates</figcaption></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 03 -->
+<article class="post" id="p3">
+  <div class="meta reveal"><span class="num">03</span><span>August 21–22 · Integration camp</span></div>
+  <h2 class="reveal">Treetops, cold lakes and a red chalet</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">Before classes started, the Cégep took all the new international students to a camp by a lake in the forest. We climbed a treetop adventure course, swam in water that was much colder than it looked, and spent the night in a big wooden chalet.</p>
+      <p>It was the perfect icebreaker. When you are hanging ten metres above the ground, you don't worry about your accent anymore — you just help each other get to the next platform.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s2 h4"><img src="camp-1.jpg" alt="Lake with a dock"><figcaption>The lake</figcaption></figure>
+      <figure class="s2 h4"><img src="camp-2.jpg" alt="Treetop adventure course"><figcaption>Ten metres up</figcaption></figure>
+      <figure class="s2 h4"><img src="camp-3.jpg" alt="A red chalet"><figcaption>Our chalet</figcaption></figure>
+      <figure class="s6 h4"><img src="camp-4.jpg" alt="Two friends at camp" style="object-position:center 30%"></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 04 -->
+<article class="post" id="p4">
+  <div class="meta reveal"><span class="num">04</span><span>Late August – September · Cégep de Matane</span></div>
+  <h2 class="reveal">Classes by day, the river by night</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">Then school began. The Cégep is small, so teachers know your name after one week, and classes feel more like discussions than lectures. In Business, we work in teams a lot — which is great practice for my English and my French from Québec, which is not exactly the same as mine!</p>
+      <p>After class, we played basketball on the outdoor courts. And almost every evening, we walked down to the St. Lawrence to watch the sunset. One night we even made a bonfire on the beach.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s3 h4"><img src="matane-1.jpg" alt="Basketball on outdoor courts"><figcaption>After-class basketball</figcaption></figure>
+      <figure class="s3 h4"><img src="matane-2.jpg" alt="Friends at sunset"></figure>
+      <figure class="s2 h4"><img src="matane-3.jpg" alt="Noah by the river at dusk"><figcaption>The St. Lawrence</figcaption></figure>
+      <figure class="s2 h4"><img src="matane-4.jpg" alt="Bonfire on the beach"><figcaption>Beach bonfire</figcaption></figure>
+      <figure class="s2 h4"><img src="matane-5.jpg" alt="Friends around a fire"></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 05 -->
+<article class="post" id="p5">
+  <div class="meta reveal"><span class="num">05</span><span>September 12 · Parc national de la Gaspésie</span></div>
+  <h2 class="reveal">Mountains I didn't know existed</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">One Saturday, a group of us went hiking in the Chic-Choc Mountains. We walked through the forest to a calm lake surrounded by mountains. It was a really cool day.</p>
+      <p>Then we kept climbing until we were above the trees. The view was endless — just mountains, sky and silence. It was a good reminder that Québec is not only cities: it's huge, wild and beautiful.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s6 h4"><img src="hike-1.jpg" alt="Mountain lake reflecting the valley"><figcaption>The mirror lake</figcaption></figure>
+      <figure class="s2 h4"><img src="hike-2.jpg" alt="Lake and mountains"></figure>
+      <figure class="s4 h2"><img src="hike-3.jpg" alt="Selfie on the summit"><figcaption>Above the treeline</figcaption></figure>
+      <figure class="s4 h2"><img src="hike-4.jpg" alt="Trail through the mountains" style="object-position:center 70%"></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 06 -->
+<article class="post" id="p6">
+  <div class="meta reveal"><span class="num">06</span><span>September 19 · “Bouge pour la santé”, Matane</span></div>
+  <h2 class="reveal">Running by the sea — and a surprise podium</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">Sport is a big part of my life, so when I saw a poster for a local race, I signed up immediately. On race morning the air was cold and the sky was perfectly blue. The course followed the coast, with the river on one side the whole time.</p>
+      <p>I pushed hard, and at the end I couldn't believe it: I finished second! Standing on the podium, surrounded by people from the town, I felt for the first time that I was part of the Matane community — not just a visitor.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s2 h4"><img src="race-1.jpg" alt="Race poster"><figcaption>The poster that started it</figcaption></figure>
+      <figure class="s2 h4"><img src="race-2.jpg" alt="Running along the coast"><figcaption>Along the coast</figcaption></figure>
+      <figure class="s2 h4"><img src="race-4.jpg" alt="On the podium"><figcaption>Second place</figcaption></figure>
+      <figure class="s6 h2"><img src="race-3.jpg" alt="Drinking after the race" style="object-position:center 25%"></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 07 -->
+<article class="post" id="p7">
+  <div class="meta reveal"><span class="num">07</span><span>September · Matane & Rimouski</span></div>
+  <h2 class="reveal">Hockey is not a sport here. It's a religion.</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">In France, I had never watched a hockey game. In Québec, it's impossible to avoid! My first game was in the small arena in Matane, where the whole town seemed to know the players by name.</p>
+      <p>A few weeks later we went to see a junior game in a much bigger arena in Rimouski. The lights went off, the music started, and the crowd went crazy. I still don't understand every rule, but I understand the passion — and I'm already a fan.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s3 h4"><img src="hockey-1.jpg" alt="Hockey players on the ice"><figcaption>First game in Matane</figcaption></figure>
+      <figure class="s3 h4"><img src="hockey-2.jpg" alt="Big arena with blue lights"><figcaption>Lights out in Rimouski</figcaption></figure>
+      <figure class="s6 h2"><img src="hockey-3.jpg" alt="Hockey crowd" style="object-position:center 70%"></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 08 -->
+<article class="post" id="p8">
+  <div class="meta reveal"><span class="num">08</span><span>October 10–14 · Montréal</span></div>
+  <h2 class="reveal">Five days in the big city</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">For the October reading week, we took the long road to Montréal. After two months in a town of 14,000 people, the city felt enormous. We walked through Old Montréal, with its stone buildings and narrow streets, then up to the modern downtown, hidden in the fog.</p>
+      <p>We saw the Grande Roue light up the Old Port at night, went to a huge event full of Québec flags, visited the Museum of Fine Arts and even took photos in front of the Casino. Montréal is the perfect mix of Europe and North America — it felt a little like home and completely new at the same time.</p>
+      <div class="lesson"><b>What I learned</b>Montréal is a bilingual city: in one conversation, people switch between French and English without thinking.</div>
+    </div>
+    <div class="grid reveal">
+      <figure class="s2 h4"><img src="montreal-1.jpg" alt="Street in Old Montréal"><figcaption>Old Montréal</figcaption></figure>
+      <figure class="s2 h4"><img src="montreal-2.jpg" alt="Ferris wheel at night"><figcaption>La Grande Roue</figcaption></figure>
+      <figure class="s2 h4"><img src="montreal-3.jpg" alt="Foggy skyline"><figcaption>Downtown in the fog</figcaption></figure>
+      <figure class="s2 h4"><img src="montreal-4.jpg" alt="Colourful glass sculpture"><figcaption>Museum of Fine Arts</figcaption></figure>
+      <figure class="s2 h4"><img src="montreal-5.jpg" alt="Casino de Montréal at night"><figcaption>Casino de Montréal</figcaption></figure>
+      <figure class="s2 h4"><img src="montreal-6.jpg" alt="Crowd with a Québec flag"><figcaption>Fleurdelisé in the crowd</figcaption></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 09 -->
+<article class="post" id="p9">
+  <div class="meta reveal"><span class="num">09</span><span>October 23–24 · Québec City</span></div>
+  <h2 class="reveal">A castle, a waterfall and 400 years of history</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">Ten days later, another trip — this time to Québec City, the capital. It's one of the oldest cities in North America, and you can feel it: cobblestone streets, old churches and the famous Château Frontenac watching over the river.</p>
+      <p>We started with the Montmorency Falls, which are even higher than Niagara. Then we explored the old town, found the giant mural that tells the history of the city, and finished at night in front of the Château, glowing in purple. It was probably the most beautiful place I have visited so far.</p>
+      <div class="lesson"><b>What I learned</b>The history of Québec is also part of France's history — and people here are proud to protect their language.</div>
+    </div>
+    <div class="grid reveal">
+      <figure class="s6 h4"><img src="quebec-2.jpg" alt="Friends in front of Montmorency Falls"><figcaption>Montmorency Falls</figcaption></figure>
+      <figure class="s2 h4"><img src="quebec-1.jpg" alt="Château Frontenac by day"><figcaption>Château Frontenac</figcaption></figure>
+      <figure class="s2 h4"><img src="quebec-3.jpg" alt="Old church in Place Royale"><figcaption>Place Royale</figcaption></figure>
+      <figure class="s2 h4"><img src="quebec-5.jpg" alt="Large historical mural"><figcaption>The Fresque des Québécois</figcaption></figure>
+    </div>
+  </div>
+</article>
+
+<!-- 10 -->
+<article class="post" id="p10">
+  <div class="meta reveal"><span class="num">10</span><span>November · Two competitions in two weeks</span></div>
+  <h2 class="reveal">From the pool to the platform</h2>
+  <div class="body">
+    <div class="story reveal">
+      <p class="lead">November was a busy month for sport. First, I swam in a competition with the Capitaines, the Cégep de Matane team. Wearing the team colours and cheering for each other between races was a great feeling.</p>
+      <p>One week later, I competed in my first powerlifting competition, near Montréal: squat, bench press and deadlift, in front of judges. I trained for it for weeks at the gym, so finally stepping on the platform with the team was really special.</p>
+    </div>
+    <div class="grid reveal">
+      <figure class="s6 h4"><img src="swim-1.jpg" alt="Swim team with Capitaines flags"><figcaption>Swimming with the Capitaines</figcaption></figure>
+      <figure class="s2 h4"><img src="swim-2.jpg" alt="Competition pool"><figcaption>The pool</figcaption></figure>
+      <figure class="s4 h2"><img src="november-2.jpg" alt="Powerlifting team photo"><figcaption>Powerlifting competition day</figcaption></figure>
+      <figure class="s4 h2"><img src="lift-2.jpg" alt="Noah smiling after the competition" style="object-position:center 30%"></figure>
+    </div>
+  </div>
+</article>
+
+<footer class="reveal">
+  <h3>Four months, ten stories, one new home.</h3>
+  <p>When I arrived, I only knew the name “Matane.” Today I know the people, the sunsets, the trails and the arenas. Moving to another country taught me to adapt, to communicate in new ways, and to say yes more often. Winter is coming — and I'm ready for the next chapter.</p>
+  <div class="sign">Noah · Business Interaction · Cégep de Matane · 2026</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const bar = document.getElementById('progress');
+  addEventListener('scroll', () => { const h = document.documentElement; bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%'; }, {passive: true});
+</script>
+</body>
+</html>
